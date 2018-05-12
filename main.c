@@ -62,7 +62,7 @@ int main(void) {
 
       clock_t start, end;
       double cpu_time_used;
-      start = clock();
+      
 
 
       // get all devices
@@ -72,11 +72,14 @@ int main(void) {
       ret = clGetDeviceIDs(platform_id[i], CL_DEVICE_TYPE_ALL, ret_num_devices, device_id, &ret_num_devices);//put A list of OpenCL devices in devices
       OPENCL_CHECK(ret);
 
+      for (j = 0; j < ret_num_devices; j++) {
+      start = clock();
+          
       // Create an OpenCL context
       cl_context context = clCreateContext( NULL, ret_num_devices, device_id, NULL, NULL, &ret);
       OPENCL_CHECK(ret);
-      for (j = 0; j < ret_num_devices; j++) {
-      // j=1;
+      
+
 
 
 
@@ -137,7 +140,9 @@ int main(void) {
               LIST_SIZE * sizeof(int), C, 0, NULL, NULL);
       OPENCL_CHECK(ret);
 
-
+      end = clock();
+      cpu_time_used = ((double) (end - start)) / CLOCKS_PER_SEC;
+      printf("%.10f\n", cpu_time_used);
 
       // Clean up
       ret = clFlush(command_queue);
@@ -160,9 +165,7 @@ int main(void) {
       OPENCL_CHECK(ret);
 
 
-      end = clock();
-      cpu_time_used = ((double) (end - start)) / CLOCKS_PER_SEC;
-      printf("%.10f\n", cpu_time_used);
+      
       free(C);
     }
     free(device_id);
