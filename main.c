@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <time.h>    // time()
 
-// #define CL_USE_DEPRECATED_OPENCL_1_2_APIS//https://stackoverflow.com/a/28500846/4999991
+
 #ifdef __APPLE__
 #include <OpenCL/opencl.h>
 #else
@@ -108,9 +108,7 @@ int main(void) {
 
 
       // Create a command queue
-      cl_command_queue command_queue = clCreateCommandQueue(context, device_id[j], 0, &ret);//org
-      // cl_command_queue command_queue = clCreateCommandQueue(context, device_id[j], CL_QUEUE_OUT_OF_ORDER_EXEC_MODE_ENABLE, &ret);//https://www.khronos.org/registry/OpenCL/sdk/1.0/docs/man/xhtml/clCreateCommandQueue.html
-      // cl_command_queue command_queue = clCreateCommandQueueWithProperties(context, device_id[j], 0, &ret);//https://stackoverflow.com/a/28500846/4999991
+      cl_command_queue command_queue = clCreateCommandQueue(context, device_id[j], 0, &ret);
       OPENCL_CHECK(ret);
 
       // Create memory buffers on the device for each vector
