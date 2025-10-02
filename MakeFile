@@ -1,14 +1,36 @@
-OS := $(shell uname)
-OPTIONS:=
+# MakeFile — build with GCC/Clang (Linux/macOS) or MSVC (nmake)
+# Usage (GNU make):
+#   make            # Linux
+#   make MAC=1      # macOS
+# MSVC (Developer Command Prompt):
+#   nmake /f MakeFile msvc
 
-ifeq ($(OS),Darwin)
-	OPTIONS += -framework OpenCL
-else
-	OPTIONS += -l OpenCL
+APP = async_multidevice
+SRC = main.c
+KERNEL = vector_add_kernel.cl
+
+# ------- GCC/Clang (default) -------
+CFLAGS = -O2 -Wall -Wextra -std=c11
+LDFLAGS =
+LIBS = -lOpenCL
+
+ifeq ($(MAC),1)
+  # macOS uses framework
+  LIBS = -framework OpenCL
 endif
 
-all: main.c
-	gcc -Wall -g main.c -o main $(OPTIONS)
+all: $(APP)
+
+$(APP): $(SRC) $(KERNEL)
+	$(CC) $(CFLAGS) $(SRC) -o $(APP) $(LDFLAGS) $(LIBS)
+
+run: $(APP)
+	./$(APP)
 
 clean:
-	rm -rf main1 main2
+	$(RM) $(APP) timings.csv
+
+# ------- MSVC / nmake target -------
+msvc:
+	@echo Building with MSVC...
+	cl /nologo /O2 /W3 /EHsc /DCL_TARGET_OPENCL_VERSION=300 main.c /I"%INCLUDE%" /link /OUT:$(APP).exe OpenCL.lib
